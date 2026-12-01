@@ -234,6 +234,33 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun everySectionNamesItselfWithAGlyph() {
+        show()
+
+        val sections =
+            listOf(
+                "settings_section_screen",
+                "settings_section_appearance",
+                "settings_section_satellites",
+                "settings_section_sound",
+            )
+        val icons = sections.map { composeRule.onNodeWithTag("${it}_icon").fetchSemanticsNode().boundsInRoot }
+        val titles = sections.map { composeRule.onNodeWithTag(it).fetchSemanticsNode().boundsInRoot }
+
+        icons.zip(titles).forEach { (icon, title) ->
+            assertTrue(
+                "the glyph ends at ${icon.right}, the name starts at ${title.left}",
+                icon.right <= title.left,
+            )
+        }
+        assertEquals(
+            "the glyphs do not share a column: ${icons.map { it.left }}",
+            1,
+            icons.map { it.left }.distinct().size,
+        )
+    }
+
+    @Test
     fun theAboutScreenIsOneTapAway() {
         var openings = 0
         show(onOpenAbout = { openings++ })
