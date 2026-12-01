@@ -126,10 +126,12 @@ a:focus-visible {
   outline-offset: 3px;
 }
 
-/* Three phone screens, stacked on a narrow screen. */
+/* The phone screens, side by side on a wide screen and scrolled on a narrow one. */
 .shots {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* However many the listing carries: five fill a wide screen, four or three fit narrower ones,
+     and a phone scrolls them. */
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
   gap: 1rem;
   margin-block: 0.5rem 1rem;
 }
@@ -144,7 +146,9 @@ a:focus-visible {
 
 @media (max-width: 40rem) {
   .shots {
-    grid-template-columns: repeat(3, 60vw);
+    grid-auto-flow: column;
+    grid-auto-columns: 60vw;
+    grid-template-columns: none;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     padding-bottom: 0.5rem;

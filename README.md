@@ -6,7 +6,11 @@
 
 <p>
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="240" alt="Compass: azimuth and elevation with turn arrows">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/9.png" width="240" alt="The welcome: it asks for the position before it can point at anything">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="240" alt="Satellite picker with search and favourites">
+</p>
+<p>
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="240" alt="Settings: screen, appearance, satellites and sound, each under its glyph">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="240" alt="About: privacy, licence and source">
 </p>
 

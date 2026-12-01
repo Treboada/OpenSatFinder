@@ -7,7 +7,7 @@ gets published.
 The page is not written into the workflow on purpose: it is a file you can open in a browser,
 review in a pull request and diff. The workflow only runs `site/build.sh`, which
 
-1. copies the page and the images it shows (the icon and three screenshots, taken from the
+1. copies the page and the images it shows (the icon and the screenshots, taken from the
    fastlane listing so both cannot drift),
 2. copies beside it the `repo/` directory that `fdroid update` has just produced,
 3. fills `__VERSION__` from the APK actually in that repository, `__FINGERPRINT__` from the key

@@ -46,7 +46,8 @@ version=$(basename "$apk" .apk)
 version=${version#OpenSatFinder-}
 
 images="$root/fastlane/metadata/android/en-US/images"
-for picture in icon.png phoneScreenshots/1.png phoneScreenshots/3.png phoneScreenshots/5.png; do
+for picture in icon.png phoneScreenshots/1.png phoneScreenshots/3.png phoneScreenshots/5.png \
+    phoneScreenshots/6.png phoneScreenshots/9.png; do
     test -f "$images/$picture" || { echo "site/build.sh: missing $images/$picture" >&2; exit 1; }
 done
 test -f "$here/assets/repo-qr.svg" || { echo "site/build.sh: missing the QR code" >&2; exit 1; }
@@ -59,6 +60,8 @@ cp "$images/icon.png" "$out/assets/icon.png"
 cp "$images/phoneScreenshots/1.png" "$out/assets/1.png"
 cp "$images/phoneScreenshots/3.png" "$out/assets/3.png"
 cp "$images/phoneScreenshots/5.png" "$out/assets/5.png"
+cp "$images/phoneScreenshots/6.png" "$out/assets/6.png"
+cp "$images/phoneScreenshots/9.png" "$out/assets/9.png"
 cp "$here/assets/repo-qr.svg" "$out/assets/repo-qr.svg"
 cp -R "$repo" "$out/repo"
 
