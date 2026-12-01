@@ -73,6 +73,8 @@
     <string name="onboarding_next">Weiter</string>
     <string name="onboarding_start">Los</string>
     <string name="onboarding_step">Schritt %1$d von %2$d</string>
+    <string name="onboarding_location_settings">Standorteinstellungen</string>
+    <string name="onboarding_position_ready">Standort gefunden.</string>
     <string name="pointed_longitude">%1$s%2$s</string>
     <string name="label_azimuth">Azimut</string>
     <string name="label_elevation">Höhenwinkel</string>
