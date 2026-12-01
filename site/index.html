@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>OpenSatFinder — aim a satellite dish with your phone</title>
+<meta name="description" content="Point a satellite dish at a geostationary satellite with your phone. Free software for Android: no account, no ads, no tracking, no network permission.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="OpenSatFinder">
+<meta property="og:description" content="Point a satellite dish at a geostationary satellite with your phone.">
+<meta property="og:image" content="assets/icon.png">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <img class="icon" src="assets/icon.png" alt="OpenSatFinder icon" width="112" height="112">
+  <div class="intro">
+    <h1>OpenSatFinder</h1>
+    <p class="tagline">Point a satellite dish at a geostationary satellite with your phone.</p>
+    <p class="sub">Free software for Android. No account, no ads, no tracking &mdash;
+      and no network permission at all.</p>
+    <p class="actions">
+      <a class="button" href="https://github.com/Treboada/OpenSatFinder/releases">Download the APK</a>
+      <a class="button ghost" href="#install">Add the F-Droid repository</a>
+    </p>
+    <p class="note">Latest version <strong>__VERSION__</strong> &middot; Android 7.0 or later</p>
+  </div>
+</header>
+
+<main>
+  <section class="shots" aria-label="Screenshots">
+    <a href="assets/1.png"><img src="assets/1.png" width="864" height="1820" loading="lazy"
+      alt="The compass: the bearing to the satellite with turn arrows, and the elevation gauge"></a>
+    <a href="assets/3.png"><img src="assets/3.png" width="864" height="1820" loading="lazy"
+      alt="The satellite picker: search, favourites and the look angles of each satellite"></a>
+    <a href="assets/5.png"><img src="assets/5.png" width="864" height="1820" loading="lazy"
+      alt="The about screen: privacy, licence and where the source lives"></a>
+  </section>
+
+  <section>
+    <h2>What it does</h2>
+    <ul class="features">
+      <li><strong>Compass and elevation on one screen.</strong> Hold the phone flat and turn
+        until the arrows are gone; tilt it up or down until they go too. Within two degrees of
+        the target the needle turns green.</li>
+      <li><strong>True north, not just magnetic.</strong> With the location permission granted,
+        the heading is corrected by the declination where you stand.</li>
+      <li><strong>A catalogue of geostationary satellites</strong>, with search and favourites,
+        ordered by the elevation they have from your position.</li>
+      <li><strong>The position never leaves the phone.</strong> The app has no network
+        permission: the sensors and the GPS are read only while the screen is on.</li>
+      <li><strong>Free software</strong>, GPL-3.0-or-later, with no account, no advertising and
+        no tracking.</li>
+      <li><strong>Eight languages</strong>: English, Spanish, Galician, Basque, Catalan, French,
+        German and Portuguese.</li>
+    </ul>
+  </section>
+
+  <section id="install">
+    <h2>Install from F-Droid</h2>
+    <p>This site is also the project&rsquo;s own F-Droid repository: it carries the same signed
+      APK as the GitHub releases, and the F-Droid client updates the app from it.</p>
+    <ol class="steps">
+      <li>Install the <a href="https://f-droid.org">F-Droid client</a> if you do not have it.</li>
+      <li>In F-Droid, open <strong>Settings &rarr; Repositories</strong> and add this address:
+        <p class="code">__REPO_URL__</p>
+        <p class="qr-hint">Or point the F-Droid client&rsquo;s own scanner at this code:</p>
+        <figure class="qr">
+          <img src="assets/repo-qr.svg" width="168" height="168" loading="lazy"
+            alt="QR code that adds __REPO_URL__ to F-Droid">
+          <figcaption>__REPO_URL__</figcaption>
+        </figure></li>
+      <li>The client asks for the fingerprint of the key that signs the index. It has to be
+        this one:
+        <p class="fingerprint">__FINGERPRINT__</p></li>
+      <li>Search for <strong>OpenSatFinder</strong> and install it.</li>
+    </ol>
+
+    <h3>Or take the APK from GitHub</h3>
+    <p>Every release attaches <code>OpenSatFinder-&lt;version&gt;.apk</code> to
+      <a href="https://github.com/Treboada/OpenSatFinder/releases">Releases</a>. It is the same
+      file this repository serves &mdash; same version, same signature &mdash; so whichever path
+      you take, the F-Droid client keeps it updated.</p>
+  </section>
+</main>
+
+<footer>
+  <p>OpenSatFinder is free software under the
+    <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL v3 or later</a>, written by
+    Rafa Couto. <a href="https://github.com/Treboada/OpenSatFinder">Source and
+    issue tracker</a>.</p>
+  <p>This page is a static file: no cookies, no scripts and no requests to anyone but the
+    server it came from.</p>
+</footer>
+
+</body>
+</html>

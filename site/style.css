@@ -1,0 +1,247 @@
+/*
+ * The landing page of the F-Droid repository. One file, no fonts, no scripts and no
+ * requests to anyone: the page keeps the promise the app makes.
+ *
+ * Colours: the accent is the green the app turns when the phone is on target. Everything
+ * else is a neutral canvas picked to stay readable in both schemes; the scheme follows the
+ * reader's, and `color-scheme` in the HTML keeps the scrollbars and form controls in step.
+ */
+
+:root {
+  --ink: #1b1c1e;
+  --muted: #5b6167;
+  --canvas: #fafaf9;
+  --card: #ffffff;
+  --line: #e4e4df;
+  --accent: #00a844;
+  --on-accent: #04170a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #eceff1;
+    --muted: #a7afb6;
+    --canvas: #111315;
+    --card: #191c1f;
+    --line: #2b3034;
+    --accent: #00c853;
+    --on-accent: #04170a;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+.hero,
+main,
+footer {
+  max-width: 52rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+a {
+  color: inherit;
+}
+
+/* The hero: icon, name, what it is, and the two ways in. */
+.hero {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-block: 3.5rem 2rem;
+}
+
+.hero .icon {
+  width: 112px;
+  height: 112px;
+  border-radius: 26px;
+}
+
+.intro {
+  flex: 1 1 20rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2.1rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.tagline {
+  margin: 0.4rem 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.sub,
+.note {
+  margin: 0;
+  color: var(--muted);
+}
+
+.note {
+  margin-top: 1rem;
+  font-size: 0.9rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  margin: 1.1rem 0 0;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.6rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.button.ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Three phone screens, stacked on a narrow screen. */
+.shots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-block: 0.5rem 1rem;
+}
+
+.shots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+@media (max-width: 40rem) {
+  .shots {
+    grid-template-columns: repeat(3, 60vw);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.5rem;
+  }
+
+  .shots img {
+    scroll-snap-align: start;
+  }
+}
+
+h2 {
+  margin: 2.75rem 0 0.75rem;
+  font-size: 1.3rem;
+}
+
+h3 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.features {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.features li {
+  margin-block: 0.55rem;
+}
+
+.steps {
+  margin: 0;
+  padding-left: 1.3rem;
+}
+
+.steps li {
+  margin-block: 0.6rem;
+}
+
+/* The two things a reader copies by hand: the address and the fingerprint. */
+.code,
+.fingerprint {
+  margin: 0.5rem 0 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.fingerprint {
+  color: var(--muted);
+}
+
+/* The QR code: it must sit on white in either scheme, or its dark modules vanish. */
+.qr-hint {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+}
+
+.qr {
+  margin: 0.5rem 0 0;
+  text-align: center;
+}
+
+.qr img {
+  display: block;
+  width: 168px;
+  height: auto;
+  margin-inline: auto;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.qr figcaption {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  margin-top: 3rem;
+  padding-block: 1.75rem 3rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+footer p {
+  margin-block: 0.5rem;
+}
+
+footer a {
+  color: var(--ink);
+}

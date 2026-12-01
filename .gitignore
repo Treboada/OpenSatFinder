@@ -23,3 +23,6 @@ Thumbs.db
 
 # Local clones and scratch checkouts
 fork-fdroiddata/
+
+# The landing page tree built by site/build.sh
+site-out/
