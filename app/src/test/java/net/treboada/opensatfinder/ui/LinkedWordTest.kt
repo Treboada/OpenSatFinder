@@ -66,14 +66,14 @@ class LinkedWordTest {
 
     @Test
     fun `a phrase of several words links as one`() {
-        val phrase = "puedes hacer una pequeña donación"
-        val line = "Si te gusta esta app, $phrase."
+        val phrase = "source repository"
+        val line = "Where it comes from: the $phrase, and the licence beside it."
 
-        val annotated = linkedWord(line, phrase, DONATE_URL)
+        val annotated = linkedWord(line, phrase, SOURCE_URL)
         val link = annotated.getLinkAnnotations(0, annotated.length).single()
 
         assertEquals(phrase, annotated.text.substring(link.start, link.end))
-        assertEquals("https://liberapay.com/caligari/", urlOf(annotated))
+        assertEquals(SOURCE_URL, urlOf(annotated))
         assertEquals(line, annotated.text)
     }
 

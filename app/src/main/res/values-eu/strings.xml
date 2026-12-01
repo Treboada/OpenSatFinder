@@ -56,11 +56,9 @@
     <string name="about_location">Kokapena ez da telefonotik ateratzen: app-ak ezin du sarea atzitu, eta sentsoreak eta GPSa pantaila piztuta dagoenean baino ez dira irakurtzen.</string>
     <string name="about_catalogue">Katalogoa CelesTrak-ek argitaratzen dituen satelite geoezegonkorren zerrenda da, beren posizio nominalekin.</string>
     <string name="about_author">Egilea: %1$s &lt;%2$s&gt;</string>
-    <string name="about_donate">App hau gustuko baduzu eta garapena babestu nahi baduzu eguneratuta egon dadin, %1$s.</string>
-    <string name="about_donate_link">dohaintza txiki bat egin dezakezu</string>
     <string name="about_licence">Lizentzia: %1$s</string>
     <string name="about_licence_name">GNU GPL v3 edo berriagoa</string>
-    <string name="about_source">Iturburu-kodea: %1$s</string>
+    <string name="about_source">Kodearen biltegia eta informazio gehiago: %1$s</string>
     <string name="about_heading_how">Nola funtzionatzen duen</string>
     <string name="about_heading_privacy">Pribatutasuna lehenago</string>
     <string name="about_heading_thanks">Esker onak</string>

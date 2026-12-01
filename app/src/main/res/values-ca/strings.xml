@@ -56,11 +56,9 @@
     <string name="about_location">La ubicació no surt del telèfon: l\'app no pot accedir a la xarxa, i els sensors i el GPS només es llegeixen amb la pantalla encesa.</string>
     <string name="about_catalogue">El catàleg és la llista de satèl·lits geoestacionaris que publica CelesTrak, amb les seves posicions nominals.</string>
     <string name="about_author">Autor: %1$s &lt;%2$s&gt;</string>
-    <string name="about_donate">Si t\'agrada aquesta app i vols donar suport al desenvolupament perquè es mantingui actualitzada, %1$s.</string>
-    <string name="about_donate_link">pots fer una petita donació</string>
     <string name="about_licence">Llicència: %1$s</string>
     <string name="about_licence_name">GNU GPL v3 o posterior</string>
-    <string name="about_source">Codi font: %1$s</string>
+    <string name="about_source">Repositori del codi i més informació: %1$s</string>
     <string name="about_heading_how">Com funciona</string>
     <string name="about_heading_privacy">Privacitat primer</string>
     <string name="about_heading_thanks">Agraïments</string>
