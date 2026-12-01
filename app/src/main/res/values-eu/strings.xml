@@ -48,7 +48,7 @@
     <string name="settings_sound_summary">Bip bat norabiderako eta bop bat elevaziorako, segundoan behin helburuan zaudenean.</string>
     <string name="settings_sound_off">Itzalita</string>
     <string name="settings_sound_percent">%1$d%%</string>
-    <string name="settings_help">Laguntza</string>
+    <string name="settings_wizard">Exekutatu hasierako laguntzailea</string>
     <string name="about">OpenSatFinderri buruz</string>
     <string name="about_version">Bertsioa %1$s</string>
     <string name="about_version_unknown">Bertsio ezezaguna</string>

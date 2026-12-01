@@ -6,6 +6,10 @@
 
 package net.treboada.opensatfinder.settings
 
+import net.treboada.opensatfinder.location.GeoPoint
+import net.treboada.opensatfinder.pointing.SatelliteCatalog
+import net.treboada.opensatfinder.pointing.satellitesAbove
+
 /**
  * The satellites starred before the reader stars any: one per neighbourhood, the slots most
  * dishes in the world are pointed at, grouped roughly by where their audience is.
@@ -41,3 +45,17 @@ internal val DEFAULT_FAVOURITES: Set<String> =
         "ASIASAT 5", // 100.5E
         "INTELSAT 19 (IS-19)", // 166E
     )
+
+/**
+ * The well-known slots this position can actually see, which is what a re-run of the welcome
+ * leaves starred: a handful above the horizon from here rather than seventeen spread over the
+ * world.
+ *
+ * Empty without a position, and empty when none of them clears the horizon; the caller then
+ * forgets the choice, and the whole list of defaults stands again.
+ */
+fun visibleDefaults(observer: GeoPoint?): Set<String> =
+    satellitesAbove(
+        satellites = SatelliteCatalog.all.filter { it.name in DEFAULT_FAVOURITES },
+        observer = observer,
+    ).map { it.name }.toSet()

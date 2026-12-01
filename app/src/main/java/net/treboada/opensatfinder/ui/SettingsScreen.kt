@@ -46,7 +46,7 @@ import kotlin.math.roundToInt
 
 /**
  * The app's settings, in the groups a user would look for them in: what the screen does, what
- * the catalogue shows, and how loud the cues are. Under its own rule the help and the About
+ * the catalogue shows, and how loud the cues are. Under its own rule the wizard and the About
  * sit at the bottom, where two rows that only open something are out of the way of the things
  * that change behaviour.
  */
@@ -60,7 +60,7 @@ fun SettingsScreen(
     onHideInvisibleSatellitesChange: (Boolean) -> Unit,
     soundLevel: Int,
     onSoundLevelChange: (Int) -> Unit,
-    onOpenHelp: () -> Unit,
+    onOpenWizard: () -> Unit,
     onOpenAbout: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -139,12 +139,13 @@ fun SettingsScreen(
                 )
             }
             HorizontalDivider()
-            // Both links open something; neither changes a value. The welcome first, because
-            // it is the one a reader reaches for while learning the app.
+            // Both links open something; neither changes a value. The wizard first: a reader
+            // reaches for it while learning the app, or after moving, when the stars no longer
+            // match the sky.
             SettingLink(
-                title = stringResource(R.string.settings_help),
-                onClick = onOpenHelp,
-                testTag = "settings_help",
+                title = stringResource(R.string.settings_wizard),
+                onClick = onOpenWizard,
+                testTag = "settings_wizard",
             )
             SettingLink(
                 title = stringResource(R.string.about),
@@ -338,7 +339,7 @@ private fun SettingsScreenPreview() {
             onHideInvisibleSatellitesChange = {},
             soundLevel = SoundLevel.FULL,
             onSoundLevelChange = {},
-            onOpenHelp = {},
+            onOpenWizard = {},
             onOpenAbout = {},
             onBack = {},
         )

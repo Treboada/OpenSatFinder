@@ -23,6 +23,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import net.treboada.opensatfinder.settings.DEFAULT_FAVOURITES
+import net.treboada.opensatfinder.settings.FavouritePreferences
 import net.treboada.opensatfinder.settings.OnboardingPreferences
 import net.treboada.opensatfinder.settings.SatellitePreferences
 import net.treboada.opensatfinder.settings.ScreenPreferences
@@ -46,6 +48,7 @@ class MainActivityTest {
         grantLocationPermission()
         SatellitePreferences(composeRule.activity).clear()
         ScreenPreferences(composeRule.activity).clear()
+        FavouritePreferences(composeRule.activity).clear()
         // The welcome has been walked through in these tests, their subject is what comes after.
         OnboardingPreferences(composeRule.activity).seen = true
         composeRule.activityRule.scenario.recreate()
@@ -138,11 +141,22 @@ class MainActivityTest {
     }
 
     @Test
-    fun theSettingsOpenTheWelcomeAgainAndItLandsOnTheCompass() {
-        composeRule.onNodeWithTag("settings_button").performClick()
-        composeRule.onNodeWithTag("settings_help").performClick()
+    fun theSettingsRunTheWizardAgainAndItLandsOnTheCompass() {
+        assumeTrue("this build cannot be handed a position", injectPosition())
 
-        composeRule.onNodeWithTag("onboarding_title").assertExists()
+        composeRule.onNodeWithTag("settings_button").performClick()
+        composeRule.onNodeWithTag("settings_wizard").performClick()
+
+        // The same door as the first launch: the position first, and no way past it without a fix.
+        composeRule
+            .onNodeWithTag("onboarding_title")
+            .assertTextEquals(text(R.string.location_permission_title))
+
+        composeRule.waitUntil(timeoutMillis = 10_000) { nextIsEnabled() }
+        composeRule.onNodeWithTag("onboarding_next").performClick()
+
+        composeRule.onNodeWithTag("onboarding_satellite").performClick()
+        composeRule.onAllNodesWithTag("onboarding_option")[0].performClick()
 
         composeRule.onNodeWithTag("onboarding_next").performClick()
         composeRule.onNodeWithTag("onboarding_next").performClick()
@@ -151,9 +165,30 @@ class MainActivityTest {
     }
 
     @Test
-    fun theWelcomeOpenedFromTheSettingsComesBackToThem() {
+    fun theWizardRunAgainLeavesTheStarsThisPositionCanSee() {
+        assumeTrue("this build cannot be handed a position", injectPosition())
+
         composeRule.onNodeWithTag("settings_button").performClick()
-        composeRule.onNodeWithTag("settings_help").performClick()
+        composeRule.onNodeWithTag("settings_wizard").performClick()
+
+        composeRule.waitUntil(timeoutMillis = 10_000) { nextIsEnabled() }
+        composeRule.onNodeWithTag("onboarding_next").performClick()
+        composeRule.onNodeWithTag("onboarding_satellite").performClick()
+        composeRule.onAllNodesWithTag("onboarding_option")[0].performClick()
+        composeRule.onNodeWithTag("onboarding_next").performClick()
+        composeRule.onNodeWithTag("onboarding_next").performClick()
+
+        val stars = FavouritePreferences(composeRule.activity).names()
+
+        assertTrue("the European neighbourhoods: $stars", "ASTRA 1P (SES-24)" in stars)
+        assertTrue("the American slots sit below the horizon here: $stars", "DIRECTV 8" !in stars)
+        assertTrue("nothing but what this position can see: $stars", stars.size < DEFAULT_FAVOURITES.size)
+    }
+
+    @Test
+    fun theWizardOpenedFromTheSettingsComesBackToThem() {
+        composeRule.onNodeWithTag("settings_button").performClick()
+        composeRule.onNodeWithTag("settings_wizard").performClick()
 
         composeRule.onNodeWithTag("onboarding_back").performClick()
 

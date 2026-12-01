@@ -6,6 +6,7 @@
 
 package net.treboada.opensatfinder.settings
 
+import net.treboada.opensatfinder.location.GeoPoint
 import net.treboada.opensatfinder.pointing.SatelliteCatalog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -30,5 +31,34 @@ class DefaultFavouritesTest {
         assertTrue("only ${longitudes.size} defaults resolve", longitudes.size >= 10)
         assertTrue("west of Greenwich: $longitudes", longitudes.any { it < -20f })
         assertTrue("east of Greenwich: $longitudes", longitudes.any { it > 20f })
+    }
+
+    @Test
+    fun `without a position nothing can be seen, so the reset stars nothing`() {
+        assertTrue(visibleDefaults(observer = null).isEmpty())
+    }
+
+    @Test
+    fun `the reset stars the defaults this position can see`() {
+        val galicia = GeoPoint.of(43.36, -8.40)!!
+
+        val visible = visibleDefaults(galicia)
+
+        assertTrue(
+            "only ${visible.size} of ${DEFAULT_FAVOURITES.size} visible from Galicia",
+            visible.size in 3 until DEFAULT_FAVOURITES.size,
+        )
+        assertTrue("the European neighbourhoods: $visible", "ASTRA 1P (SES-24)" in visible)
+        assertTrue("the American slots sit below the horizon from here: $visible", "DIRECTV 8" !in visible)
+    }
+
+    @Test
+    fun `the reset follows the position, not the list`() {
+        val saoPaulo = GeoPoint.of(-23.55, -46.63)!!
+
+        val visible = visibleDefaults(saoPaulo)
+
+        assertTrue("the American slots: $visible", "DIRECTV 8" in visible)
+        assertTrue("the Asian slots sit below the horizon from Brazil: $visible", "TURKSAT 4A" !in visible)
     }
 }

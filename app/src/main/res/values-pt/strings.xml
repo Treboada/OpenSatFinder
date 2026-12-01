@@ -48,7 +48,7 @@
     <string name="settings_sound_summary">Um bip para o rumo e um bop para a elevação, uma vez por segundo ao apontar.</string>
     <string name="settings_sound_off">Desligado</string>
     <string name="settings_sound_percent">%1$d%%</string>
-    <string name="settings_help">Ajuda</string>
+    <string name="settings_wizard">Executar o assistente inicial</string>
     <string name="about">Acerca de OpenSatFinder</string>
     <string name="about_version">Versão %1$s</string>
     <string name="about_version_unknown">Versão desconhecida</string>
