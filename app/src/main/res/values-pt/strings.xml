@@ -73,6 +73,8 @@
     <string name="onboarding_next">Seguinte</string>
     <string name="onboarding_start">Começar</string>
     <string name="onboarding_step">Passo %1$d de %2$d</string>
+    <string name="onboarding_location_settings">Definições de localização</string>
+    <string name="onboarding_position_ready">Localização encontrada.</string>
     <string name="pointed_longitude">%1$s%2$s</string>
     <string name="label_azimuth">Azimute</string>
     <string name="label_elevation">Elevação</string>

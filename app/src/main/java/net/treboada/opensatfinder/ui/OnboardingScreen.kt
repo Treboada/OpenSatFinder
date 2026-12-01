@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,6 +32,7 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -40,6 +42,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -48,6 +54,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import net.treboada.opensatfinder.R
+import net.treboada.opensatfinder.location.LocationState
 import net.treboada.opensatfinder.pointing.GeostationarySatellite
 import net.treboada.opensatfinder.ui.theme.AppTheme
 
@@ -64,17 +71,31 @@ private const val ILLUSTRATION_ARROW_FRACTION =
     DIAL_SIZE_FRACTION * GAUGE_FRACTION * ELEVATION_ARROW_FRACTION
 
 /**
- * What the app asks of anyone opening it for the first time: which satellite, and which way
- * to hold the phone. Two steps, because a single wall of text about arrows nobody has seen
- * yet explains nothing.
+ * What the app asks of anyone opening it for the first time: where they are, which satellite,
+ * and which way to hold the phone. A page each, because a single wall of text about arrows
+ * nobody has seen yet explains nothing.
  */
 private enum class OnboardingStep(
     @StringRes val title: Int,
     @StringRes val body: Int,
 ) {
+    Position(R.string.location_permission_title, R.string.location_permission_message),
     Choose(R.string.onboarding_choose_title, R.string.onboarding_choose_body),
     Turn(R.string.onboarding_turn_title, R.string.onboarding_turn_body),
 }
+
+/**
+ * The position the welcome's first page waits for, and the two ways out of a state the page
+ * cannot fix by itself: the system's permission prompt, and the system's location switch.
+ *
+ * The page is only there when the wizard is the app's door. The list it leads to is what
+ * stands above the horizon from where the phone is, and without a fix there is no horizon.
+ */
+class OnboardingPosition(
+    val state: LocationState,
+    val onRequest: () -> Unit,
+    val onOpenLocationSettings: () -> Unit,
+)
 
 /**
  * The welcome itself: picture, title, body and one button that either turns the page or
@@ -85,22 +106,38 @@ private enum class OnboardingStep(
  * [selected] as the answer, because the app's own default is one slot on one continent and a
  * reader elsewhere is better served by a list of what they can actually see. With nothing
  * selected the page does not turn: the question is the point of it.
+ *
+ * With a [position] the welcome is the app's door, and its first page asks for the position
+ * before anything else: the candidates are the satellites above the horizon, so the page that
+ * offers them cannot honestly open before there is one. Opened from the settings the wizard
+ * is a reference rather than a gate, and the page is left out.
  */
 @Composable
 fun OnboardingScreen(
     onFinish: () -> Unit,
     modifier: Modifier = Modifier,
     onExit: (() -> Unit)? = null,
+    position: OnboardingPosition? = null,
     candidates: List<GeostationarySatellite> = emptyList(),
     selected: GeostationarySatellite? = null,
     onSelect: (GeostationarySatellite) -> Unit = {},
 ) {
     var index by rememberSaveable { mutableIntStateOf(0) }
-    val steps = OnboardingStep.entries
+    val steps =
+        if (position == null) {
+            listOf(OnboardingStep.Choose, OnboardingStep.Turn)
+        } else {
+            OnboardingStep.entries
+        }
     val step = steps[index]
     val last = index == steps.lastIndex
     // A page that asks a question waits for the answer; the ones that only tell do not.
-    val answered = step != OnboardingStep.Choose || candidates.isEmpty() || selected != null
+    val answered =
+        when (step) {
+            OnboardingStep.Position -> position?.state is LocationState.Available
+            OnboardingStep.Choose -> candidates.isEmpty() || selected != null
+            OnboardingStep.Turn -> true
+        }
     // On the first launch there is nowhere behind the first page to go; opened from the
     // settings, there is, and both the arrow and the gesture have to lead there.
     BackHandler(enabled = index > 0 || onExit != null) {
@@ -156,9 +193,19 @@ fun OnboardingScreen(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.testTag("onboarding_body"),
                 )
-                if (step == OnboardingStep.Choose && candidates.isNotEmpty()) {
-                    Spacer(Modifier.height(20.dp))
-                    SatelliteChooser(candidates = candidates, selected = selected, onSelect = onSelect)
+                when (step) {
+                    OnboardingStep.Position -> {
+                        Spacer(Modifier.height(20.dp))
+                        position?.let { PositionStatus(position = it) }
+                    }
+
+                    OnboardingStep.Choose ->
+                        if (candidates.isNotEmpty()) {
+                            Spacer(Modifier.height(20.dp))
+                            SatelliteChooser(candidates = candidates, selected = selected, onSelect = onSelect)
+                        }
+
+                    OnboardingStep.Turn -> Unit
                 }
             }
             Column(
@@ -179,6 +226,64 @@ fun OnboardingScreen(
                 }
             }
         }
+    }
+}
+
+/**
+ * What the position page says under its explanation, one line per state: the button that asks
+ * for the permission, the note and the way to the system's switch when the phone has location
+ * off, the spinner until the fix arrives, or the fix itself, which is what lets the page turn.
+ */
+@Composable
+private fun PositionStatus(position: OnboardingPosition) {
+    when (position.state) {
+        LocationState.PermissionRequired, LocationState.PermissionDenied ->
+            Button(
+                onClick = position.onRequest,
+                modifier = Modifier.testTag("onboarding_allow"),
+            ) {
+                Text(stringResource(R.string.location_allow))
+            }
+
+        LocationState.Unavailable ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = stringResource(R.string.location_off),
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("onboarding_position_note"),
+                )
+                Spacer(Modifier.height(8.dp))
+                TextButton(
+                    onClick = position.onOpenLocationSettings,
+                    modifier = Modifier.testTag("onboarding_location_settings"),
+                ) {
+                    Text(stringResource(R.string.onboarding_location_settings))
+                }
+            }
+
+        LocationState.Waiting ->
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.testTag("onboarding_position_note"),
+            ) {
+                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                Text(
+                    text = stringResource(R.string.location_waiting),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+        is LocationState.Available ->
+            Text(
+                text = stringResource(R.string.onboarding_position_ready),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.testTag("onboarding_position_note"),
+            )
     }
 }
 
@@ -234,17 +339,23 @@ private fun SatelliteChooser(
 }
 
 /**
- * The thing the step is about, drawn with the same ink as the screen it describes: the
- * satellite glyph for the chip, the turn arrow and the tilt arrow for the aiming.
+ * The thing the step is about, drawn with the same ink as the screen it describes: the map pin
+ * for the position, the satellite glyph for the chip, the turn and tilt arrows for the aiming.
  */
 @Composable
 private fun StepIllustration(step: OnboardingStep) {
     val color = MaterialTheme.colorScheme.primary
+    val page = MaterialTheme.colorScheme.background
     BoxWithConstraints(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         // The arrows take the share of the width the compass gives them; the glyph keeps its
         // own size, being a picture of a button rather than of the gauge.
         val arrow = maxWidth * ILLUSTRATION_ARROW_FRACTION
         when (step) {
+            OnboardingStep.Position ->
+                Canvas(modifier = Modifier.size(ILLUSTRATION_ICON_SIZE)) {
+                    drawMapPin(color = color, hole = page)
+                }
+
             OnboardingStep.Choose ->
                 SatelliteIcon(
                     modifier = Modifier.size(ILLUSTRATION_ICON_SIZE),
@@ -269,6 +380,30 @@ private fun StepIllustration(step: OnboardingStep) {
                 }
         }
     }
+}
+
+/**
+ * The map pin the position page shows: the universal "here", in the app's ink, with the hole
+ * punched out of it in the page's own colour instead of introducing a second one.
+ */
+private fun DrawScope.drawMapPin(
+    color: Color,
+    hole: Color,
+) {
+    val radius = size.minDimension * 0.30f
+    val head = Offset(x = size.width / 2f, y = size.height * 0.32f)
+    val tip = Offset(x = size.width / 2f, y = size.height * 0.94f)
+    val shoulder = radius * 0.64f
+    val body =
+        Path().apply {
+            moveTo(head.x - shoulder, head.y + radius * 0.74f)
+            lineTo(tip.x, tip.y)
+            lineTo(head.x + shoulder, head.y + radius * 0.74f)
+            close()
+        }
+    drawPath(path = body, color = color)
+    drawCircle(color = color, radius = radius, center = head)
+    drawCircle(color = hole, radius = radius * 0.36f, center = head)
 }
 
 /** Which page this is, as dots: the screen reader gets the same thing in words. */

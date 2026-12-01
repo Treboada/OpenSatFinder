@@ -73,6 +73,8 @@
     <string name="onboarding_next">Següent</string>
     <string name="onboarding_start">Comença</string>
     <string name="onboarding_step">Pas %1$d de %2$d</string>
+    <string name="onboarding_location_settings">Configuració d\'ubicació</string>
+    <string name="onboarding_position_ready">Ubicació trobada.</string>
     <string name="pointed_longitude">%1$s%2$s</string>
     <string name="label_azimuth">Azimut</string>
     <string name="label_elevation">Elevació</string>

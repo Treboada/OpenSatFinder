@@ -8,8 +8,13 @@ package net.treboada.opensatfinder
 
 import android.Manifest
 import android.content.pm.ActivityInfo
+import android.location.LocationManager
+import android.os.ParcelFileDescriptor
 import android.view.WindowManager
+import androidx.annotation.StringRes
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -24,6 +29,7 @@ import net.treboada.opensatfinder.settings.ScreenPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -58,19 +64,69 @@ class MainActivityTest {
         }
     }
 
+    /**
+     * Hands the app a position through the platform's test provider, the way the emulator
+     * console does. The welcome does not open without a fix, and standing in the garden while
+     * these tests run is not part of the deal: false when the device does not allow it, which
+     * is what a production phone does.
+     */
+    private fun injectPosition(): Boolean {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val commands =
+            listOf(
+                "cmd location providers add-test-provider gps",
+                "cmd location providers set-test-provider-enabled gps true",
+                "cmd location providers set-test-provider-location gps --location 43.36,-8.40 --accuracy 5",
+            )
+        for (command in commands) {
+            val output = automation.executeShellCommand(command)
+            ParcelFileDescriptor.AutoCloseInputStream(output).use { it.readBytes() }
+        }
+        val manager = composeRule.activity.getSystemService(LocationManager::class.java)
+        return manager.getLastKnownLocation(LocationManager.GPS_PROVIDER) != null
+    }
+
+    /** True once the welcome's next button can be pressed: with a page that asks for a fix, a fix. */
+    private fun nextIsEnabled(): Boolean =
+        composeRule
+            .onAllNodesWithTag("onboarding_next")
+            .fetchSemanticsNodes()
+            .any { it.config.getOrNull(SemanticsProperties.Disabled) == null }
+
+    private fun text(
+        @StringRes id: Int,
+    ): String = composeRule.activity.getString(id)
+
     @Test
     fun theAppOpensOnTheCompass() {
         composeRule.onNodeWithTag("compass_dial").assertExists()
     }
 
     @Test
+    fun theWelcomeAsksForThePositionBeforeAnythingElse() {
+        OnboardingPreferences(composeRule.activity).clear()
+        composeRule.activityRule.scenario.recreate()
+
+        composeRule
+            .onNodeWithTag("onboarding_title")
+            .assertTextEquals(text(R.string.location_permission_title))
+        composeRule.onNodeWithTag("onboarding_satellite").assertDoesNotExist()
+    }
+
+    @Test
     fun theWelcomeIsShownOnceAndLeadsToTheCompass() {
+        assumeTrue("this build cannot be handed a position", injectPosition())
+
         OnboardingPreferences(composeRule.activity).clear()
         composeRule.activityRule.scenario.recreate()
 
         composeRule.onNodeWithTag("compass_dial").assertDoesNotExist()
 
-        // The first page asks which satellite, so it does not turn until one is picked.
+        // The position page turns with the fix, then the page that asks which satellite does
+        // not turn until one is picked, then the arrows, and the compass.
+        composeRule.waitUntil(timeoutMillis = 10_000) { nextIsEnabled() }
+        composeRule.onNodeWithTag("onboarding_next").performClick()
+
         composeRule.onNodeWithTag("onboarding_satellite").performClick()
         composeRule.onAllNodesWithTag("onboarding_option")[0].performClick()
 

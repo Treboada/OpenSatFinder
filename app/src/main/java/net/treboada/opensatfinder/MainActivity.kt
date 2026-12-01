@@ -45,6 +45,7 @@ import net.treboada.opensatfinder.ui.AboutScreen
 import net.treboada.opensatfinder.ui.CompassScreen
 import net.treboada.opensatfinder.ui.KeepScreenOnEffect
 import net.treboada.opensatfinder.ui.LocationPermissionDialog
+import net.treboada.opensatfinder.ui.OnboardingPosition
 import net.treboada.opensatfinder.ui.OnboardingScreen
 import net.treboada.opensatfinder.ui.SatellitePickerScreen
 import net.treboada.opensatfinder.ui.SettingsScreen
@@ -189,31 +190,41 @@ fun App(
         Screen.Compass -> {
             val compass = rememberCompassState()
             val location = rememberLocationController()
-            // The dialog stands until the position is granted: it is the only way in, and it
-            // has no exit of its own.
-            if (location.state.needsPermission()) {
-                val activity = LocalActivity.current
-                LocationPermissionDialog(
-                    onRequest = {
-                        if (canStillPrompt(activity, location.state)) {
-                            location.requestPermission()
-                        } else {
-                            openAppPermissions(activity)
-                        }
-                    },
-                )
+            val activity = LocalActivity.current
+            // Asking for the position the same way from the welcome and from the dialog: the
+            // system's prompt while it can still appear, the app's page in the settings after
+            // the prompt is gone for good.
+            val askForPosition = {
+                if (canStillPrompt(activity, location.state)) {
+                    location.requestPermission()
+                } else {
+                    openAppPermissions(activity)
+                }
+            }
+            // Once the welcome is behind, the dialog stands until the position is granted: it
+            // is the only way in, and it has no exit of its own. On the first launch the same
+            // question is the welcome's first page, so a dialog would be asking twice.
+            if (onboarding.seen && location.state.needsPermission()) {
+                LocationPermissionDialog(onRequest = askForPosition)
             }
             LaunchedEffect(location.state) {
                 lastPosition = lastKnownPosition(previous = lastPosition, current = location.state)
             }
-            // The welcome waits for the permission to be settled: explaining arrows to someone
-            // the app is holding behind a dialog that cannot be dismissed talks past them.
-            if (!onboarding.seen && !location.state.needsPermission()) {
-                // Nothing picked yet: the first page is a question, and the app's own default
-                // satellite is not an answer to it.
+            // The welcome is the app's door: its first page asks for the position and does not
+            // turn until a fix arrives, because the page after it lists the satellites above
+            // the horizon and there is no horizon without one.
+            if (!onboarding.seen) {
+                // Nothing picked yet: the page that asks is a question, and the app's own
+                // default satellite is not an answer to it.
                 OnboardingScreen(
                     onFinish = onboarding.markSeen,
                     modifier = modifier,
+                    position =
+                        OnboardingPosition(
+                            state = location.state,
+                            onRequest = askForPosition,
+                            onOpenLocationSettings = { openLocationSettings(activity) },
+                        ),
                     candidates = welcome,
                     selected = picked,
                     onSelect = pickSatellite,
@@ -264,6 +275,15 @@ private fun openAppPermissions(activity: Activity?) {
     val intent =
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
             .setData(Uri.fromParts("package", activity.packageName, null))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    runCatching { activity.startActivity(intent) }
+}
+
+/** The system's location switch, which the app cannot turn on by itself. */
+private fun openLocationSettings(activity: Activity?) {
+    if (activity == null) return
+    val intent =
+        Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     runCatching { activity.startActivity(intent) }
 }

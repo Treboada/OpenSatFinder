@@ -81,6 +81,8 @@
     <string name="onboarding_next">Next</string>
     <string name="onboarding_start">Start</string>
     <string name="onboarding_step">Step %1$d of %2$d</string>
+    <string name="onboarding_location_settings">Location settings</string>
+    <string name="onboarding_position_ready">Position found.</string>
     <string name="pointed_longitude">%1$s%2$s</string>
     <string name="label_azimuth">Azimuth</string>
     <string name="label_elevation">Elevation</string>
