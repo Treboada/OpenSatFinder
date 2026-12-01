@@ -5,6 +5,10 @@
 # the APKs, signs the index with a key that only lives in repository secrets,
 # and pushes the result to the `gh-pages` branch, which Pages serves.
 #
+# The landing page that greets a visitor is not in this file: it lives in `site/`
+# and `site/build.sh` puts it beside the repository. `site/README.md` explains
+# how it is built and how to preview it.
+#
 # One-time setup, outside this file:
 #   - an `fdroidrepo` alias inside the release keystore, uploaded to the
 #     KEYSTORE_BASE64 secret (see "Own F-Droid repository" in CONTRIBUTING.md),
@@ -72,8 +76,12 @@ jobs:
           # Fail early if the keystore does not carry the index alias yet.
           keytool -list -keystore repo.jks -storepass "$STOREPASS" -alias fdroidrepo >/dev/null || {
             echo "The keystore has no 'fdroidrepo' alias: add it and re-upload KEYSTORE_BASE64"; exit 1; }
-          keytool -list -v -keystore repo.jks -storepass "$STOREPASS" -alias fdroidrepo \
-            | grep -E 'SHA256:|Alias name:' || true
+          # The page shows this digest, so it cannot disagree with the key that signs the index.
+          listing=$(keytool -list -v -keystore repo.jks -storepass "$STOREPASS" -alias fdroidrepo)
+          printf '%s\n' "$listing" | grep -E 'Alias name:|SHA256:' || true
+          fingerprint=$(printf '%s\n' "$listing" | sed -n 's/^[[:space:]]*SHA256: *//p' | head -1)
+          test -n "$fingerprint" || { echo "No SHA-256 fingerprint for the 'fdroidrepo' alias"; exit 1; }
+          echo "FINGERPRINT=$fingerprint" >> "$GITHUB_ENV"
 
       - name: Describe the app from the fastlane listing
         run: |
@@ -116,21 +124,13 @@ jobs:
       - name: Build and sign the index
         run: fdroid update --verbose
 
-      - name: Publish to the gh-pages branch
+      - name: Publish the page and the repository to gh-pages
         run: |
-          mkdir -p site
-          cp -r repo site/repo
-          cat > site/index.html <<'HTML'
-          <!doctype html>
-          <meta charset="utf-8">
-          <title>OpenSatFinder F-Droid repository</title>
-          <h1>OpenSatFinder</h1>
-          <p>F-Droid repository for
-          <a href="https://github.com/Treboada/OpenSatFinder">OpenSatFinder</a>.</p>
-          <p>Add <code>https://treboada.github.io/OpenSatFinder/repo</code> in the
-          F-Droid client under Settings &rarr; Repositories.</p>
-          HTML
-          cd site
+          # The page and the repository leave together. build.sh refuses to hand over a tree
+          # without the index and the APK, so this force-push cannot break the F-Droid
+          # repository that releases are published into.
+          site/build.sh site-out repo
+          cd site-out
           git init -q -b gh-pages
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
