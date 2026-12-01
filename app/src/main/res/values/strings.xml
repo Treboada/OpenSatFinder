@@ -56,7 +56,7 @@
     <string name="settings_sound_summary">A bip for the bearing and a bop for the elevation, once a second while aimed.</string>
     <string name="settings_sound_off">Off</string>
     <string name="settings_sound_percent">%1$d%%</string>
-    <string name="settings_help">Help</string>
+    <string name="settings_wizard">Run the initial wizard</string>
     <string name="about">About OpenSatFinder</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_version_unknown">Version unknown</string>

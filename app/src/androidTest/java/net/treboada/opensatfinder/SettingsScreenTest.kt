@@ -50,7 +50,7 @@ class SettingsScreenTest {
         onHideInvisibleSatellitesChange: (Boolean) -> Unit = {},
         onSoundLevelChange: (Int) -> Unit = {},
         onThemeModeChange: (ThemeMode) -> Unit = {},
-        onOpenHelp: () -> Unit = {},
+        onOpenWizard: () -> Unit = {},
         onOpenAbout: () -> Unit = {},
         onBack: () -> Unit = {},
     ) {
@@ -65,7 +65,7 @@ class SettingsScreenTest {
                     onHideInvisibleSatellitesChange = onHideInvisibleSatellitesChange,
                     soundLevel = soundLevel,
                     onSoundLevelChange = onSoundLevelChange,
-                    onOpenHelp = onOpenHelp,
+                    onOpenWizard = onOpenWizard,
                     onOpenAbout = onOpenAbout,
                     onBack = onBack,
                 )
@@ -211,25 +211,25 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun theWelcomeIsOneTapAway() {
+    fun theWizardIsOneTapAway() {
         var openings = 0
-        show(onOpenHelp = { openings++ })
+        show(onOpenWizard = { openings++ })
 
-        composeRule.onNodeWithTag("settings_help").performClick()
+        composeRule.onNodeWithTag("settings_wizard").performClick()
 
         assertEquals(1, openings)
     }
 
     @Test
-    fun theHelpComesJustBeforeAbout() {
+    fun theWizardComesJustBeforeAbout() {
         show()
 
-        val help = composeRule.onNodeWithTag("settings_help").fetchSemanticsNode().boundsInRoot
+        val wizard = composeRule.onNodeWithTag("settings_wizard").fetchSemanticsNode().boundsInRoot
         val about = composeRule.onNodeWithTag("settings_about").fetchSemanticsNode().boundsInRoot
 
         assertTrue(
-            "help sat at ${help.top}, about at ${about.top}",
-            help.top < about.top,
+            "the wizard sat at ${wizard.top}, about at ${about.top}",
+            wizard.top < about.top,
         )
     }
 

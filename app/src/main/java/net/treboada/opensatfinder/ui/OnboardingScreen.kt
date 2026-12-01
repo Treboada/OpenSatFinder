@@ -109,8 +109,9 @@ class OnboardingPosition(
  *
  * With a [position] the welcome is the app's door, and its first page asks for the position
  * before anything else: the candidates are the satellites above the horizon, so the page that
- * offers them cannot honestly open before there is one. Opened from the settings the wizard
- * is a reference rather than a gate, and the page is left out.
+ * offers them cannot honestly open before there is one. Opened again from the settings the
+ * same door is walked through, but with an [onExit] behind it: a row in the settings that
+ * could not be walked away from would be a trap.
  */
 @Composable
 fun OnboardingScreen(
@@ -160,7 +161,7 @@ fun OnboardingScreen(
             ) {
                 BackButton(onClick = onExit, tag = "onboarding_back")
                 Text(
-                    text = stringResource(R.string.settings_help),
+                    text = stringResource(R.string.settings_wizard),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(start = 8.dp),
                 )

@@ -40,6 +40,7 @@ import net.treboada.opensatfinder.settings.rememberOnboarding
 import net.treboada.opensatfinder.settings.rememberSatelliteSelection
 import net.treboada.opensatfinder.settings.rememberScreenSettings
 import net.treboada.opensatfinder.settings.rememberThemeSettings
+import net.treboada.opensatfinder.settings.visibleDefaults
 import net.treboada.opensatfinder.sound.CueMetronome
 import net.treboada.opensatfinder.ui.AboutScreen
 import net.treboada.opensatfinder.ui.CompassScreen
@@ -71,7 +72,6 @@ private enum class Screen {
     Compass,
     Satellites,
     Settings,
-    Help,
     About,
 }
 
@@ -90,6 +90,9 @@ fun App(
     val screenSettings = rememberScreenSettings()
     val onboarding = rememberOnboarding()
     var screen by rememberSaveable { mutableStateOf(Screen.Compass) }
+    // The settings row opens the welcome again: the same door, with an arrow back behind it
+    // that the first launch has nowhere to point at.
+    var rerunning by rememberSaveable { mutableStateOf(false) }
 
     // Kept in memory only: the catalogue can show look angles without holding the
     // location subscription open on a screen that does not answer the compass.
@@ -98,7 +101,9 @@ fun App(
     // What the welcome offers and what was picked there. The pick is kept by name so a
     // rotation does not forget it; a name the offered list no longer carries counts as none.
     var welcomePick by rememberSaveable { mutableStateOf("") }
-    val welcomeNames = favourites.names.ifEmpty { DEFAULT_FAVOURITES }
+    // A re-run asks the question again from the well-known slots, not from the stars the reader
+    // may have collected since: leaving those behind is the point of it.
+    val welcomeNames = if (rerunning) DEFAULT_FAVOURITES else favourites.names.ifEmpty { DEFAULT_FAVOURITES }
     val welcome =
         remember(welcomeNames, lastPosition) {
             // Stars a catalogue regeneration no longer carries would leave the page with nothing
@@ -154,28 +159,14 @@ fun App(
                 onHideInvisibleSatellitesChange = screenSettings.setHideInvisibleSatellites,
                 soundLevel = screenSettings.soundLevel,
                 onSoundLevelChange = screenSettings.setSoundLevel,
-                onOpenHelp = { screen = Screen.Help },
+                onOpenWizard = {
+                    rerunning = true
+                    welcomePick = ""
+                    screen = Screen.Compass
+                },
                 onOpenAbout = { screen = Screen.About },
                 onBack = { screen = Screen.Compass },
                 modifier = modifier,
-            )
-        }
-
-        Screen.Help -> {
-            // The welcome again, as a reference rather than as a gate: it leaves by the arrow
-            // to where it was opened from, and "start" lands on the compass it describes. The
-            // current satellite is added to the list, or the page would offer a choice that
-            // cannot show the one already made.
-            val current = selection.satellite
-            val offered =
-                if (current != null && welcome.none { it.name == current.name }) listOf(current) + welcome else welcome
-            OnboardingScreen(
-                onFinish = { screen = Screen.Compass },
-                onExit = { screen = Screen.Settings },
-                modifier = modifier,
-                candidates = offered,
-                selected = picked ?: current,
-                onSelect = pickSatellite,
             )
         }
 
@@ -203,8 +194,9 @@ fun App(
             }
             // Once the welcome is behind, the dialog stands until the position is granted: it
             // is the only way in, and it has no exit of its own. On the first launch the same
-            // question is the welcome's first page, so a dialog would be asking twice.
-            if (onboarding.seen && location.state.needsPermission()) {
+            // question is the welcome's first page, and a re-run asks it there too, so a dialog
+            // would be asking twice.
+            if (onboarding.seen && !rerunning && location.state.needsPermission()) {
                 LocationPermissionDialog(onRequest = askForPosition)
             }
             LaunchedEffect(location.state) {
@@ -212,12 +204,32 @@ fun App(
             }
             // The welcome is the app's door: its first page asks for the position and does not
             // turn until a fix arrives, because the page after it lists the satellites above
-            // the horizon and there is no horizon without one.
-            if (!onboarding.seen) {
+            // the horizon and there is no horizon without one. The settings row opens the same
+            // door again, and that one has the arrow back.
+            if (!onboarding.seen || rerunning) {
                 // Nothing picked yet: the page that asks is a question, and the app's own
                 // default satellite is not an answer to it.
                 OnboardingScreen(
-                    onFinish = onboarding.markSeen,
+                    onFinish = {
+                        // A re-run leaves behind the stars it offered: the well-known slots
+                        // this position can see. Nothing visible means nothing worth starring,
+                        // and the whole list of defaults stands.
+                        if (rerunning) {
+                            favourites.replace(visibleDefaults(lastPosition).takeIf { it.isNotEmpty() })
+                        }
+                        rerunning = false
+                        onboarding.markSeen()
+                        screen = Screen.Compass
+                    },
+                    onExit =
+                        if (rerunning) {
+                            {
+                                rerunning = false
+                                screen = Screen.Settings
+                            }
+                        } else {
+                            null
+                        },
                     modifier = modifier,
                     position =
                         OnboardingPosition(

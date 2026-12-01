@@ -48,7 +48,7 @@
     <string name="settings_sound_summary">Un bip per al rumb i un bop per a l\'elevació, un cop per segon quan apuntes.</string>
     <string name="settings_sound_off">Apagat</string>
     <string name="settings_sound_percent">%1$d%%</string>
-    <string name="settings_help">Ajuda</string>
+    <string name="settings_wizard">Executa l\'assistent inicial</string>
     <string name="about">Quant a OpenSatFinder</string>
     <string name="about_version">Versió %1$s</string>
     <string name="about_version_unknown">Versió desconeguda</string>
