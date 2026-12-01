@@ -1,0 +1,4 @@
+• Hasierako laguntzaileak kokapena eskatzen du hasi aurretik, eta ez du aurrera egiten hura gabe
+• «Exekutatu hasierako laguntzailea» ezarpenetan: berriro exekutatzen du eta hemendik ikusten diren sateliteak markatzen ditu
+• «OpenSatFinderri buruz» ez du dohaintzarik eskatzen orain
+• Ikono bat ezarpenen atal bakoitzaren ondoan

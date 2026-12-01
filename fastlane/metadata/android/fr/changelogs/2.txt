@@ -1,0 +1,4 @@
+• L'assistant de démarrage demande la position avant de commencer, et ne passe pas sans elle
+• « Relancer l'assistant de démarrage » dans les paramètres : il le relance et marque les satellites visibles d'où vous êtes
+• « À propos d'OpenSatFinder » ne demande plus de don
+• Une icône à côté de chaque section des paramètres

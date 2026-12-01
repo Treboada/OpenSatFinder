@@ -1,0 +1,4 @@
+• El asistente inicial pide la posición antes de empezar y no avanza sin ella
+• «Ejecutar asistente inicial» en los ajustes: lo repite y marca los satélites visibles desde donde estás
+• «Acerca de OpenSatFinder» ya no pide donaciones
+• Un icono junto a cada sección de los ajustes

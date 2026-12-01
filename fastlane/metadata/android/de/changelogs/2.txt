@@ -1,0 +1,4 @@
+• Der Einführungsassistent fragt vor dem Start nach dem Standort und kommt ohne ihn nicht weiter
+• „Einführungsassistent erneut starten“ in den Einstellungen: startet ihn neu und markiert die von hier sichtbaren Satelliten
+• „Über OpenSatFinder“ bittet nicht mehr um Spenden
+• Ein Symbol neben jeder Überschrift in den Einstellungen

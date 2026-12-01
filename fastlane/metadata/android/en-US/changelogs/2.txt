@@ -1,0 +1,4 @@
+• The welcome asks for the position before it starts, and does not go on without one
+• "Run the initial wizard" in the settings: runs it again, and stars the satellites visible from where you are
+• The about screen no longer asks for a donation
+• A mark beside each heading in the settings
