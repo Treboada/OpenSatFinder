@@ -18,17 +18,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -95,6 +98,7 @@ fun SettingsScreen(
             SettingSection(
                 title = stringResource(R.string.settings_section_screen),
                 testTag = "settings_section_screen",
+                icon = { ScreenIcon(it) },
             ) {
                 SettingSwitch(
                     title = stringResource(R.string.settings_keep_screen_on),
@@ -108,6 +112,7 @@ fun SettingsScreen(
             SettingSection(
                 title = stringResource(R.string.settings_section_appearance),
                 testTag = "settings_section_appearance",
+                icon = { ContrastIcon(it) },
             ) {
                 ThemeChoice(mode = themeMode, onModeChange = onThemeModeChange)
             }
@@ -115,6 +120,7 @@ fun SettingsScreen(
             SettingSection(
                 title = stringResource(R.string.settings_section_satellites),
                 testTag = "settings_section_satellites",
+                icon = { SatelliteIcon(it) },
             ) {
                 SettingSwitch(
                     title = stringResource(R.string.settings_hide_invisible),
@@ -128,6 +134,7 @@ fun SettingsScreen(
             SettingSection(
                 title = stringResource(R.string.settings_sound),
                 testTag = "settings_section_sound",
+                icon = { SpeakerIcon(it) },
             ) {
                 // The section names the setting, so the row carries only what the cues do.
                 SettingSlider(
@@ -190,22 +197,41 @@ private fun ThemeMode.label(): Int =
 
 private fun ThemeMode.tag(): String = "settings_theme_${name.lowercase()}"
 
-/** A named group of settings: the name above, the rows below it. */
+/** The glyph beside a section's name: the size of a heading's leading mark. */
+private val SECTION_ICON_SIZE = 20.dp
+
+/** A named group of settings: its glyph and its name above, the rows below it. */
 @Composable
 private fun SettingSection(
     title: String,
     testTag: String,
+    icon: @Composable (Modifier) -> Unit,
     content: @Composable () -> Unit,
 ) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
-        modifier =
-            Modifier
-                .padding(start = 16.dp, top = 16.dp, end = 16.dp)
-                .testTag(testTag),
-    )
+    // The glyph wears the colour of the name it stands beside. A canvas has nothing of its own
+    // to say to a screen reader, which is right: the heading is the words, not the picture.
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, top = 16.dp, end = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            icon(
+                Modifier
+                    .size(SECTION_ICON_SIZE)
+                    .testTag("${testTag}_icon"),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.testTag(testTag),
+            )
+        }
+    }
     content()
 }
 
