@@ -104,15 +104,6 @@ class AboutScreenTest {
     }
 
     @Test
-    fun theDonationIsInvited() {
-        show()
-
-        composeRule
-            .onNodeWithTag("about_donate")
-            .assertTextEquals(text(R.string.about_donate, text(R.string.about_donate_link)))
-    }
-
-    @Test
     fun theLicenceIsNamed() {
         show()
 

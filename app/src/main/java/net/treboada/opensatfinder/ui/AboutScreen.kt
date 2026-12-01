@@ -67,12 +67,6 @@ internal const val AUTHOR_EMAIL = "caligari@treboada.net"
 internal const val AUTHOR_MAILTO = "mailto:$AUTHOR_EMAIL"
 
 /**
- * Where a donation can be left. The app reaches no network itself - the link is opened by
- * whatever the platform uses for browsing - so this costs the app no permission.
- */
-internal const val DONATE_URL = "https://liberapay.com/caligari/"
-
-/**
  * What the app is, which version of it is installed, and the two promises that matter: the
  * position stays on the phone, and the catalogue comes from somewhere named - named and
  * linked, so it can be checked.
@@ -146,7 +140,6 @@ fun AboutScreen(
             AboutHeading(R.string.about_heading_thanks)
             CatalogueParagraph()
             AuthorParagraph()
-            DonationParagraph()
         }
     }
 }
@@ -173,18 +166,6 @@ private fun AuthorParagraph() {
     )
 }
 
-/** The invitation that follows the author: one sentence, and the phrase that acts on it. */
-@Composable
-private fun DonationParagraph() {
-    Spacer(Modifier.height(6.dp))
-    val phrase = stringResource(R.string.about_donate_link)
-    Text(
-        text = linkedWord(stringResource(R.string.about_donate, phrase), phrase, DONATE_URL, linkStyle()),
-        style = MaterialTheme.typography.bodyMedium,
-        modifier = Modifier.testTag("about_donate"),
-    )
-}
-
 /** The licence, with its name made a link: the terms are worth being able to read. */
 @Composable
 private fun LicenceParagraph() {
@@ -197,7 +178,10 @@ private fun LicenceParagraph() {
     )
 }
 
-/** Where the source lives, linked: the same address the licence expects to travel. */
+/**
+ * Where the source lives and where the rest of the story is, linked: the licence expects a
+ * copy of the source to travel with the APK, and the repository carries it.
+ */
 @Composable
 private fun SourceParagraph() {
     Spacer(Modifier.height(6.dp))

@@ -1,3 +1,5 @@
+<a href="https://liberapay.com/caligari/donate"><img src="https://img.shields.io/liberapay/receives/caligari.svg?logo=liberapay"></a>
+
 # OpenSatFinder
 
 **Point a satellite dish at a geostationary satellite with your phone.**

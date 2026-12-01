@@ -56,11 +56,9 @@
     <string name="about_location">A localización non sae do teléfono: a app non pode acceder á rede, e os sensores e o GPS só se len coa pantalla acendida.</string>
     <string name="about_catalogue">O catálogo é a lista de satélites xeoestacionarios que publica CelesTrak, coas súas posicións nominais.</string>
     <string name="about_author">Autor: %1$s &lt;%2$s&gt;</string>
-    <string name="about_donate">Se che gusta esta app e queres apoiar o desenvolvemento para que se manteña actualizada, %1$s.</string>
-    <string name="about_donate_link">podes facer unha pequena doazón</string>
     <string name="about_licence">Licenza: %1$s</string>
     <string name="about_licence_name">GNU GPL v3 ou posterior</string>
-    <string name="about_source">Código fonte: %1$s</string>
+    <string name="about_source">Repositorio do código e máis información: %1$s</string>
     <string name="about_heading_how">Como funciona</string>
     <string name="about_heading_privacy">Privacidade primeiro</string>
     <string name="about_heading_thanks">Agradecementos</string>
